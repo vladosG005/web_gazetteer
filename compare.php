@@ -1,4 +1,8 @@
 <?php
+
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 require_once 'lib/reader.php';
 
 // Получаем QID из GET: ?countries=Q159,Q30,Q145
