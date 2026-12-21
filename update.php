@@ -6,7 +6,7 @@ require_once __DIR__ . '/lib/db.php';
 
 const USER_AGENT = 'NetGazetteerUpdater/1.0 (https://net-gazetteer.ru/; admin@net-gazetteer.ru)';
 const REQUEST_DELAY_US = 300000;
-const BATCH_SIZE = 2;
+const BATCH_SIZE = 1;
 
 initSchema();
 $db = getDb();
@@ -16,23 +16,18 @@ logMsg("Найдено " . count($countryQids) . " стран");
 
 $chunks = array_chunk($countryQids, 50);
 $updated = 0;
-foreach ($chunks as $i => $chunk) {
-    $entities = fetchEntitiesBatch($chunk);
-    foreach ($entities as $qid => $entity) {
-        try {
-            ingestEntity($db, $qid, $entity);
-            $updated++;
-        } catch (Throwable $e) {
-            logMsg("Ошибка для $qid: " . $e->getMessage());
-        }
+foreach ($countryQids as $i => $qid) {
+    $entities = fetchEntitiesBatch([$qid]);
+    foreach ($entities as $q => $entity) {
+        ingestEntity($db, $q, $entity);
     }
-    unset($entities);
-    unset($entity);
+    unset($entities, $entity);
     gc_collect_cycles();
     
-    logMsg("Пакет " . ($i + 1) . "/" . count($chunks) . " обработан. Памяти занято: " . round(memory_get_usage(true) / 1024 / 1024, 2) . " MB");
-    
-    usleep(REQUEST_DELAY_US);
+    if ($i % 10 === 0) {
+        logMsg("Обработано $i/" . count($countryQids) . ", mem: " . round(memory_get_usage(true)/1024/1024) . " MB");
+    }
+    usleep(300000);
 }
 
 $db->exec("INSERT OR REPLACE INTO meta(key, value) VALUES ('last_update', '" . time() . "')");
@@ -138,7 +133,7 @@ function insertPerson(PDO $db, string $qid, string $role, array $claim): void {
     if (!$personQid) return;
     $start = extractDate($claim['qualifiers']['P580'] ?? []);
     $end   = extractDate($claim['qualifiers']['P582'] ?? []);
-    // Имя получим в отдельном проходе, пока оставим QID как placeholder
+
     $db->prepare("
         INSERT INTO persons(country_qid, role, person_qid, label_ru, start_date, end_date, loaded_at)
         VALUES(:qid, :role, :pqid, :label, :start, :end, :ts)
@@ -161,10 +156,10 @@ function httpGetJson(string $url, array $headers = []): array {
     curl_close($ch);
 
     if ($code === 429) {
-        $retry = 60; // по умолчанию
+        $retry = 60;
         logMsg("429 Too Many Requests, ждём {$retry}с");
         sleep($retry);
-        return httpGetJson($url, $headers); // одна повторная попытка
+        return httpGetJson($url, $headers);
     }
     if ($code !== 200) {
         throw new RuntimeException("HTTP $code для $url");
@@ -186,7 +181,7 @@ function extractDate(array $qualifiers): ?string {
 
 function extractReference(array $refs): array {
     foreach ($refs as $ref) {
-        foreach (($ref['snaks']['P854'] ?? []) as $snak) { // P854 = reference URL
+        foreach (($ref['snaks']['P854'] ?? []) as $snak) {
             $url = $snak['datavalue']['value'] ?? null;
             if ($url) return [$url, null];
         }
