@@ -1,24 +1,3 @@
-<!DOCTYPE html>
-<html lang="ru">
- <head>
-  <meta charset="UTF-8">
-  <title>Веб-справочник по географии</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" type="image/png" href="/web_gazetteer_logo.png">
- </head>
- <body>
-    <header>
-        <div class="header-content">
-            <h1><a href="index.html">🌍 NetGazetteer</a></h1>
-            <nav>
-                <ul>
-                    <li><a href="index.html">Главная</a></li>
-                    <li><a href="countries_list.php">Страны</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
-    <main>
 <?php
 
 require_once 'lib/reader.php';
@@ -36,20 +15,64 @@ $head  = getCurrentPerson($qid, 'head_of_state');
 $pm    = getCurrentPerson($qid, 'head_of_government');
 $hist  = getIndicatorHistory($qid, 'P1082');
 
-echo "<a href='countries_list.php'>← Назад к списку стран</a>";
-echo "<p><strong>Население:</strong> $pop</p>";
-echo "<p><strong>Площадь:</strong> $area</p>";
-echo "<p><strong>Номинальный ВВП:</strong> $gdp</p>";
-echo "<p><strong>Глава государства:</strong> $head</p>";
-echo "<p><strong>Глава правительства:</strong> $pm</p>";
+function fmtIndicator(?array $ind, string $unit): string {
+    if (!$ind || !isset($ind['value'])) return '—';
+    $val = number_format((float)$ind['value'], 0, '.', ' ');
+    $suffix = match ($unit) {
+        'person' => ' чел.',
+        'km2'    => ' км²',
+        'usd'    => ' $',
+        default  => '',
+    };
+    $result = $val . $suffix;
+    if (!empty($ind['year'])) $result .= " <small>({$ind['year']})</small>";
+    return $result;
+}
 
+function fmtPerson(?array $p): string {
+    if (!$p) return '—';
+    $name = $p['label_ru'] ?: $p['person_qid'];
+    if (!empty($p['start_date'])) {
+        $name .= " <small>(с " . substr($p['start_date'], 0, 10) . ")</small>";
+    }
+    return $name;
+}
 ?>
-</main>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title><?= htmlspecialchars($c['label_ru']) ?> — Веб-Газетир</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="/web_gazetteer_logo.png">
+</head>
+<body>
+    <a href="countries_list.php">← К списку стран</a>
+    <h1><?= htmlspecialchars($c['label_ru']) ?> <small>(<?= htmlspecialchars($qid) ?>)</small></h1>
+    <p><em><?= htmlspecialchars($c['description_ru'] ?? 'Описание отсутствует') ?></em></p>
 
-  <footer>
-        <div class="footer-content">
-            <p>Данные предоставлены из Wikidata.</p>
-        </div>
-    </footer>
- </body>
+    <table>
+        <tr><th>ISO-код</th><td><?= htmlspecialchars($c['iso_alpha2'] ?? '—') ?></td></tr>
+        <tr><th>Население</th><td><?= fmtIndicator($pop, 'person') ?></td></tr>
+        <tr><th>Площадь</th><td><?= fmtIndicator($area, 'km2') ?></td></tr>
+        <tr><th>Номинальный ВВП</th><td><?= fmtIndicator($gdp, 'usd') ?></td></tr>
+        <tr><th>Глава государства</th><td><?= fmtPerson($head) ?></td></tr>
+        <tr><th>Глава правительства</th><td><?= fmtPerson($pm) ?></td></tr>
+    </table>
+
+    <h2>Динамика населения</h2>
+    <?php if (empty($hist)): ?>
+        <p>Нет данных.</p>
+    <?php else: ?>
+        <table>
+            <tr><th>Год</th><th>Население</th></tr>
+            <?php foreach ($hist as $row): ?>
+                <tr>
+                    <td><?= (int)$row['year'] ?></td>
+                    <td><?= number_format((float)$row['value'], 0, '.', ' ') ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </table>
+    <?php endif; ?>
+</body>
 </html>
