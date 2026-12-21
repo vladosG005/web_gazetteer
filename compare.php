@@ -1,23 +1,16 @@
 <?php
 
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
 require_once 'lib/reader.php';
 
-// Получаем QID из GET: ?countries=Q159,Q30,Q145
+// Принимаем и массив (из формы), и строку (из URL)
 $rawQids = $_GET['countries'] ?? '';
-$qids = array_filter(array_map('trim', explode(',', $rawQids)), fn($q) => preg_match('/^Q\d+$/', $q));
-$qids = array_slice(array_unique($qids), 0, 4); // максимум 4 страны
-
-if (count($qids) < 2) {
-    echo '<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>Сравнение стран</title><link rel="stylesheet" href="style.css"></head><body>';
-    echo '<header><div class="header-content"><h1><a href="index.php">🌍 Веб-Газетир</a></h1></div></header>';
-    echo '<main><h1>Сравнение стран</h1>';
-    echo '<p>Выберите минимум 2 страны для сравнения. <a href="countries_list.php">Перейти к списку</a></p>';
-    echo '</main></body></html>';
-    exit;
+if (is_array($rawQids)) {
+    $qids = $rawQids;
+} else {
+    $qids = explode(',', $rawQids);
 }
+$qids = array_filter(array_map('trim', $qids), fn($q) => preg_match('/^Q\d+$/', $q));
+$qids = array_slice(array_unique($qids), 0, 4);
 
 $countries = getCountriesForComparison($qids);
 ?>
