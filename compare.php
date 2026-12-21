@@ -1,5 +1,6 @@
 <?php
-
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 require_once 'lib/reader.php';
 
 // Принимаем и массив (из формы), и строку (из URL)
