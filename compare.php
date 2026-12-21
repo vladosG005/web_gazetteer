@@ -131,9 +131,13 @@ $countries = getCountriesForComparison($qids);
         <?php endif; ?>
 
         <!-- Экспорт в CSV -->
-        <p style="margin-top: 2rem;">
-            <a href="compare_export.php?countries=<?= urlencode($rawQids) ?>" class="btn">Скачать CSV</a>
-        </p>
+<p style="margin-top: 2rem;">
+    <?php
+    // Если $qids — массив, склеиваем в строку
+    $exportQids = is_array($qids) ? implode(',', $qids) : $rawQids;
+    ?>
+    <a href="compare_export.php?countries=<?= urlencode($exportQids) ?>" class="btn">Скачать CSV</a>
+</p>
     </main>
 
     <footer>
