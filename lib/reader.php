@@ -79,3 +79,30 @@ function listAllCountries(string $orderBy = 'label_ru'): array {
     };
     return getDb()->query($sql)->fetchAll();
 }
+
+function getCountriesForComparison(array $qids): array {
+    if (empty($qids)) return [];
+    
+    $db = getDb();
+    $placeholders = implode(',', array_fill(0, count($qids), '?'));
+    
+    // Получаем базовую информацию о странах
+    $stmt = $db->prepare("SELECT * FROM countries WHERE qid IN ($placeholders)");
+    $stmt->execute($qids);
+    $countries = [];
+    
+    foreach ($stmt->fetchAll() as $c) {
+        $qid = $c['qid'];
+        $countries[$qid] = [
+            'qid' => $qid,
+            'label' => $c['label_ru'],
+            'iso' => $c['iso_alpha2'],
+            'population' => getLatestIndicator($qid, 'P1082'),
+            'area' => getLatestIndicator($qid, 'P2046'),
+            'gdp' => getLatestIndicator($qid, 'P2131'),
+            'pop_history' => getIndicatorHistory($qid, 'P1082'),
+        ];
+    }
+    
+    return $countries;
+}
