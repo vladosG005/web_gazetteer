@@ -31,6 +31,11 @@ foreach ($countryQids as $i => $qid) {
 }
 
 $db->exec("INSERT OR REPLACE INTO meta(key, value) VALUES ('last_update', '" . time() . "')");
+
+logMsg("Начинаем разрешение имён глав государств и правительств...");
+resolvePersonLabels($db);
+logMsg("Разрешение имён завершено.");
+
 logMsg("Готово. Обновлено стран: $updated");
 
 function fetchCountryList(): array {
@@ -201,4 +206,51 @@ function logMsg(string $msg): void {
     $line = date('Y-m-d H:i:s') . " $msg\n";
     file_put_contents(__DIR__ . '/data/update.log', $line, FILE_APPEND);
     echo $line;
+}
+
+function resolvePersonLabels(PDO $db): void {
+    $stmt = $db->query("
+        SELECT DISTINCT person_qid 
+        FROM persons 
+        WHERE person_qid IS NOT NULL 
+          AND (label_ru IS NULL OR label_ru = '' OR label_ru = person_qid)
+    ");
+    $qids = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    logMsg("Неразрешённых персон: " . count($qids));
+
+    if (empty($qids)) return;
+
+    $chunks = array_chunk($qids, 5);
+    $resolved = 0;
+
+    foreach ($chunks as $chunk) {
+        try {
+            $entities = fetchEntitiesBatch($chunk);
+        } catch (Throwable $e) {
+            logMsg("Ошибка при запросе персон: " . $e->getMessage());
+            continue;
+        }
+
+        foreach ($entities as $qid => $entity) {
+            $labelRu = $entity['labels']['ru']['value'] 
+                    ?? $entity['labels']['en']['value'] 
+                    ?? null;
+            if (!$labelRu) continue;
+
+            $db->prepare("
+                UPDATE persons 
+                SET label_ru = ? 
+                WHERE person_qid = ? 
+                  AND (label_ru IS NULL OR label_ru = '' OR label_ru = person_qid)
+            ")->execute([$labelRu, $qid]);
+            $resolved++;
+        }
+
+        unset($entities, $entity);
+        gc_collect_cycles();
+
+        usleep(REQUEST_DELAY_US);
+    }
+
+    logMsg("Разрешено имён персон: $resolved");
 }
