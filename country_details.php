@@ -1,5 +1,4 @@
 <?php
-
 require_once 'lib/reader.php';
 
 $qid = $_GET['country_qid'] ?? '';
@@ -42,37 +41,60 @@ function fmtPerson(?array $p): string {
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($c['label_ru']) ?> — Веб-Газетир</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" type="image/png" href="/web_gazetteer_logo.png">
 </head>
 <body>
-    <a href="countries_list.php">← К списку стран</a>
-    <h1><?= htmlspecialchars($c['label_ru']) ?> <small>(<?= htmlspecialchars($qid) ?>)</small></h1>
-    <p><em><?= htmlspecialchars($c['description_ru'] ?? 'Описание отсутствует') ?></em></p>
+    <header>
+        <div class="header-content">
+            <h1><a href="index.php">🌍 Веб-Газетир</a></h1>
+            <nav>
+                <ul>
+                    <li><a href="index.php">Главная</a></li>
+                    <li><a href="countries_list.php">Страны</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
 
-    <table>
-        <tr><th>ISO-код</th><td><?= htmlspecialchars($c['iso_alpha2'] ?? '—') ?></td></tr>
-        <tr><th>Население</th><td><?= fmtIndicator($pop, 'person') ?></td></tr>
-        <tr><th>Площадь</th><td><?= fmtIndicator($area, 'km2') ?></td></tr>
-        <tr><th>Номинальный ВВП</th><td><?= fmtIndicator($gdp, 'usd') ?></td></tr>
-        <tr><th>Глава государства</th><td><?= fmtPerson($head) ?></td></tr>
-        <tr><th>Глава правительства</th><td><?= fmtPerson($pm) ?></td></tr>
-    </table>
+    <main>
+        <a href="countries_list.php" class="back-link">← К списку стран</a>
+        
+        <div class="country-details">
+            <h1><?= htmlspecialchars($c['label_ru']) ?> <small>(<?= htmlspecialchars($qid) ?>)</small></h1>
+            <p><em><?= htmlspecialchars($c['description_ru'] ?? 'Описание отсутствует') ?></em></p>
 
-    <h2>Динамика населения</h2>
-    <?php if (empty($hist)): ?>
-        <p>Нет данных.</p>
-    <?php else: ?>
-        <table>
-            <tr><th>Год</th><th>Население</th></tr>
-            <?php foreach ($hist as $row): ?>
-                <tr>
-                    <td><?= (int)$row['year'] ?></td>
-                    <td><?= number_format((float)$row['value'], 0, '.', ' ') ?></td>
-                </tr>
-            <?php endforeach; ?>
-        </table>
-    <?php endif; ?>
+            <table>
+                <tr><th>ISO-код</th><td><?= htmlspecialchars($c['iso_alpha2'] ?? '—') ?></td></tr>
+                <tr><th>Население</th><td><?= fmtIndicator($pop, 'person') ?></td></tr>
+                <tr><th>Площадь</th><td><?= fmtIndicator($area, 'km2') ?></td></tr>
+                <tr><th>Номинальный ВВП</th><td><?= fmtIndicator($gdp, 'usd') ?></td></tr>
+                <tr><th>Глава государства</th><td><?= fmtPerson($head) ?></td></tr>
+                <tr><th>Глава правительства</th><td><?= fmtPerson($pm) ?></td></tr>
+            </table>
+
+            <h2>Динамика населения</h2>
+            <?php if (empty($hist)): ?>
+                <p>Нет данных.</p>
+            <?php else: ?>
+                <table>
+                    <tr><th>Год</th><th>Население</th></tr>
+                    <?php foreach ($hist as $row): ?>
+                        <tr>
+                            <td><?= (int)$row['year'] ?></td>
+                            <td><?= number_format((float)$row['value'], 0, '.', ' ') ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </table>
+            <?php endif; ?>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 Веб-Газетир. Данные из Wikidata.</p>
+        </div>
+    </footer>
 </body>
 </html>
