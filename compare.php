@@ -144,6 +144,7 @@ $countries = getCountriesForComparison($qids);
 
     <script>
     const countries = <?= json_encode($countries, JSON_UNESCAPED_UNICODE) ?>;
+    console.log('Countries data:', countries); 
     const colors = ['#4eb543', '#2f2682', '#e67e22', '#c0392b'];
     const labels = Object.values(countries).map(c => c.label);
 
