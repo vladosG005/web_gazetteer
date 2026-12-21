@@ -19,14 +19,15 @@ $countries = getCountriesForComparison($qids);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Сравнение стран — Веб-Газетир</title>
+    <title>Сравнение стран — NetGazetteer</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="/web_gazetteer_logo.png">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <header>
         <div class="header-content">
-            <h1><a href="index.php">🌍 Веб-Газетир</a></h1>
+            <h1><a href="index.php">🌍 NetGazetteer</a></h1>
             <nav>
                 <ul>
                     <li><a href="index.php">Главная</a></li>
@@ -142,7 +143,7 @@ $countries = getCountriesForComparison($qids);
 
     <footer>
         <div class="footer-content">
-            <p>&copy; 2026 Веб-Газетир. Данные из Wikidata.</p>
+            <p>NetGazetteer. Данные из Wikidata.</p>
         </div>
     </footer>
 

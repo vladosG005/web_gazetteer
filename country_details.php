@@ -42,13 +42,14 @@ function fmtPerson(?array $p): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($c['label_ru']) ?> — Веб-Газетир</title>
+    <title><?= htmlspecialchars($c['label_ru']) ?> — NetGazetteer</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="/web_gazetteer_logo.png">
 </head>
 <body>
     <header>
         <div class="header-content">
-            <h1><a href="index.php">🌍 Веб-Газетир</a></h1>
+            <h1><a href="index.php">🌍 NetGazetteer</a></h1>
             <nav>
                 <ul>
                     <li><a href="index.php">Главная</a></li>
@@ -93,7 +94,7 @@ function fmtPerson(?array $p): string {
 
     <footer>
         <div class="footer-content">
-            <p>&copy; 2026 Веб-Газетир. Данные из Wikidata.</p>
+            <p>NetGazetteer. Данные из Wikidata.</p>
         </div>
     </footer>
 </body>
