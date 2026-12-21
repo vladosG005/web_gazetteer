@@ -1,9 +1,12 @@
 <?php
 
+ini_set('memory_limit', '220M');
+
 require_once __DIR__ . '/lib/db.php';
 
 const USER_AGENT = 'NetGazetteerUpdater/1.0 (https://net-gazetteer.ru/; admin@net-gazetteer.ru)';
-const REQUEST_DELAY_US = 250000;
+const REQUEST_DELAY_US = 300000;
+const BATCH_SIZE = 2;
 
 initSchema();
 $db = getDb();
@@ -23,7 +26,12 @@ foreach ($chunks as $i => $chunk) {
             logMsg("Ошибка для $qid: " . $e->getMessage());
         }
     }
-    logMsg("Обработано " . ($i + 1) . "/" . count($chunks) . " пакетов");
+    unset($entities);
+    unset($entity);
+    gc_collect_cycles();
+    
+    logMsg("Пакет " . ($i + 1) . "/" . count($chunks) . " обработан. Памяти занято: " . round(memory_get_usage(true) / 1024 / 1024, 2) . " MB");
+    
     usleep(REQUEST_DELAY_US);
 }
 
