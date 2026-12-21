@@ -146,13 +146,6 @@ $countries = getCountriesForComparison($qids);
         </div>
     </footer>
 
-    <?php
-// Временная отладка
-echo '<pre style="background:#f0f0f0;padding:10px;max-height:400px;overflow:auto;">';
-print_r($countries);
-echo '</pre>';
-?>
-
     <script>
     const countries = <?= json_encode($countries, JSON_UNESCAPED_UNICODE) ?>;
     console.log('Countries data:', countries); 
