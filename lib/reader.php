@@ -49,16 +49,32 @@ function listAllCountries(string $orderBy = 'label_ru'): array {
     $order = in_array($orderBy, $allowed, true) ? $orderBy : 'label_ru';
 
     $sql = match ($order) {
-        'population' => "SELECT c.*, i.value AS population
-                         FROM countries c
-                         LEFT JOIN indicators i ON i.country_qid = c.qid AND i.property = 'P1082'
-                             AND i.year = (SELECT MAX(year) FROM indicators i2
-                                           WHERE i2.country_qid = c.qid AND i2.property = 'P1082')
-                         ORDER BY population DESC NULLS LAST",
-        'area' => "SELECT c.*, i.value AS area
-                   FROM countries c
-                   LEFT JOIN indicators i ON i.country_qid = c.qid AND i.property = 'P2046'
-                   ORDER BY area DESC NULLS LAST",
+        'population' => "
+            SELECT c.*, i.value AS population
+            FROM countries c
+            LEFT JOIN indicators i ON i.country_qid = c.qid 
+                AND i.property = 'P1082'
+                AND i.id = (
+                    SELECT id FROM indicators i2 
+                    WHERE i2.country_qid = c.qid AND i2.property = 'P1082'
+                    ORDER BY year DESC, id DESC 
+                    LIMIT 1
+                )
+            ORDER BY population DESC NULLS LAST
+        ",
+        'area' => "
+            SELECT c.*, i.value AS area
+            FROM countries c
+            LEFT JOIN indicators i ON i.country_qid = c.qid 
+                AND i.property = 'P2046'
+                AND i.id = (
+                    SELECT id FROM indicators i2 
+                    WHERE i2.country_qid = c.qid AND i2.property = 'P2046'
+                    ORDER BY id DESC 
+                    LIMIT 1
+                )
+            ORDER BY area DESC NULLS LAST
+        ",
         default => "SELECT * FROM countries ORDER BY label_ru COLLATE NOCASE",
     };
     return getDb()->query($sql)->fetchAll();
