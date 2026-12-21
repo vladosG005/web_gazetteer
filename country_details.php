@@ -37,14 +37,11 @@ $pm    = getCurrentPerson($qid, 'head_of_government');
 $hist  = getIndicatorHistory($qid, 'P1082');
 
 echo "<a href='countries_list.php'>← Назад к списку стран</a>";
-echo "<h1>Детали: $label</h1>";
-echo "<p><strong>Описание:</strong> $description</p>";
-echo "<p><strong>Население:</strong> $population" . ($populationDate ? " (по состоянию на $populationDate)" : "") . "</p>";
+echo "<p><strong>Население:</strong> $pop</p>";
 echo "<p><strong>Площадь:</strong> $area</p>";
 echo "<p><strong>Номинальный ВВП:</strong> $gdp</p>";
-echo "<p><strong>Административное деление (регионы, штаты и т.д.):</strong> $administrativeDivisions</p>";
-echo "<p><strong>Глава государства:</strong> $headOfState</p>";
-echo "<p><strong>Глава правительства:</strong> $headOfGovernment</p>";
+echo "<p><strong>Глава государства:</strong> $head</p>";
+echo "<p><strong>Глава правительства:</strong> $pm</p>";
 
 ?>
 </main>
